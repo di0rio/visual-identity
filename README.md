@@ -1,101 +1,152 @@
-# Identidade visual
+<div align="center">
 
-Avatar pessoal e uma família de mascotes, desenhados em código (SVG gerado por Python).
-Tudo aqui se regenera com um comando, e um mascote novo é um bloco de código.
+<img src="png/urso-pardo-cor.png" alt="The brown bear, main mascot: brown sticker head with a light muzzle and closed eyes" width="200">
 
-![Urso pardo](png/urso-pardo-cor.png)
+**A personal avatar and a family of mascots, drawn in code.**
 
-O urso pardo é o mascote principal. É o único com versão em cor: em preto e branco ele vira
-"um urso qualquer", e o marrom é o que diz *pardo*.
+Python and SVG · one command regenerates everything · a new mascot is one block of code · every mascot reads at 32 px
 
-![Família](png/familia-claro.png)
+[Quick start](#quick-start) · [The family](#the-family) · [Style rules](#style-rules) · [Adding a mascot](#adding-a-mascot) · [Avatar](#avatar)
 
-## Como usar
+**English** · [Português (Brasil)](README.pt-BR.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="png/familia-escuro.png">
+  <img src="png/familia-claro.png" alt="The five mascots side by side, each at 300, 64, 32 and 20 px: brown bear, axolotl, squirrel, panda and giant anteater" width="100%">
+</picture>
+
+</div>
+
+<br>
+
+Every drawing here is a Python script that writes an SVG. Nothing is drawn by hand in an editor, so a fix or a new animal is a code change, and the whole family stays on the same rules.
+
+Personal project. The brown bear is the main mascot; the others share its style.
+
+## How it works
+
+```
+mascotes/gen.py ──▶ mascotes/*.svg ──┐
+avatar/gen.py   ──▶ avatar/avatar.svg ┴─▶ render.py ──▶ png/
+```
+
+Each mascot is a sticker: shapes drawn twice by `sticker()`, first with a thick black stroke, then filled on top. Overlapping shapes (head and ears) merge into one silhouette with one outline, with no boolean operations. Whatever is drawn *before* the sticker sits behind the head (a tail, a tongue); whatever is drawn *after* sits on the face.
+
+`svg()` then tilts the head -18° and scales it into the 256×256 canvas, so every animal is built upright and comes out in the same pose.
+
+## The family
+
+<table>
+<tr>
+<td width="50%"><img src="png/urso-pardo-cor.png" alt="Brown bear in colour"></td>
+<td width="50%"><img src="png/urso-pardo.png" alt="Brown bear in black and white"></td>
+</tr>
+<tr>
+<td><b>Brown bear, in colour.</b> The main mascot and the only one with colour: fur <code>#9A6234</code>, muzzle <code>#E6C49C</code>, outline and face stay black.</td>
+<td><b>Brown bear.</b> Oval muzzle and inner ears. In black and white it reads as "a bear"; the brown is what makes it a brown bear.</td>
+</tr>
+<tr>
+<td><img src="png/panda.png" alt="Panda"></td>
+<td><img src="png/axolote.png" alt="Axolotl"></td>
+</tr>
+<tr>
+<td><b>Panda.</b> Black ears and eye patches, with the closed eyes drawn white inside the patches.</td>
+<td><b>Axolotl.</b> Gill fans on both sides and a wide smile.</td>
+</tr>
+<tr>
+<td><img src="png/esquilo.png" alt="Squirrel"></td>
+<td><img src="png/tamandua-bandeira.png" alt="Giant anteater"></td>
+</tr>
+<tr>
+<td><b>Squirrel.</b> Spiral tail behind the head and buck teeth.</td>
+<td><b>Giant anteater.</b> Long tube snout, tongue out and the black stripe of its coat.</td>
+</tr>
+</table>
+
+## Style rules
+
+The family started from one reference, a small cat-head sticker. These rules are what make a new animal belong:
+
+1. **Head only, as a sticker.** White fill, thick black outline (`W = 16`). No body, no shading.
+2. **Tilted -18°, three-quarter view facing left.** Features sit left of centre.
+3. **Minimal face.** Closed eye as a short dash (`eye()`), nose as a black oval, cat-style "Y" mouth.
+4. **Two line weights.** Outline `W`, face strokes `F = 11`. Never a third.
+5. **One signature trait per animal**, readable at 32 px. That trait is the whole identity.
+6. **Anything outside the head is a white tube with an outline** (`thick_line()`): tails, gills, tongues. A black line outside the head disappears on dark backgrounds.
+7. **No thin gaps.** White squeezed between two black lines closes up at small sizes and looks like two pieces.
+
+## Adding a mascot
+
+1. Copy a block in `mascotes/gen.py`. The bear is the simplest.
+2. Build it upright on the 256×256 canvas; `svg()` applies the tilt and the scale.
+3. Pick the one trait that names the animal and make it big.
+4. Run `python3 render.py` and look at `png/familia-escuro.png` at 32 px. If the trait is gone, enlarge it or drop detail.
+5. For colour, follow the bear: pass `fill=` to `sticker()` and keep the outline and the face black.
+
+A prompt that works in Claude Code:
+
+```text
+/logo-design new mascot: <animal>, same family as ~/dev/identidade-visual (rules in the README).
+Signature trait: <trait>. It has to read at 32 px on a dark background.
+```
+
+## Avatar
+
+<img src="png/avatar-antes-depois.png" alt="The hand-drawn avatar on the left and the redraw on the right: same hair, face and earbud, with even line weights and rounded hair tips" width="100%">
+
+`avatar/original.png` (left) is the hand-drawn original. `avatar/gen.py` redraws it point by point (right), keeping the silhouette and the bored look, and fixes what did not hold up:
+
+- one outline weight instead of several;
+- the earbud as one clean circle, with no slivers where it meets the face;
+- smooth heavy eyelids instead of lumpy brows;
+- hair tips as rounded curls, all ending the same way;
+- a margin, so a round profile crop does not cut the hair.
+
+<details>
+<summary>The measurements</summary>
+
+| | Original | Redraw |
+|---|---|---|
+| Outline | 12 to 18 px | **14** |
+| Brows and mouth | 8 to 14 px | **9** |
+| Eyelashes | 6 px | **7** |
+| Earbud cable | two 5 px lines | **7 px core, 6 px edge** |
+| Top margin | 3 px | **~7%** |
+
+Measured on the 400×400 original. In `HAIR` and `FACE`, points marked `C` are corners; every other point is passed through by a smooth curve (`smooth()`, Catmull-Rom).
+
+</details>
+
+## Decisions (do not reopen without a new reason)
+
+- **No white halo around the avatar.** It was tried for dark backgrounds and dropped. On dark themes use `perfil-1024-fundo-branco.png`.
+- **No spiky hair.** Sharp tips looked aggressive; the tips are rounded curls.
+- **No topknot loop.** Cleaned up, it looked like a straw, so it is a hair tip like the others.
+- **Colour only on the bear.** The family stays black and white; the bear is the exception because its colour is its name.
+- **The anteater is the only mascot that is not a round head.** At 16 px its silhouette can be mistaken for something else.
+
+## Quick start
 
 ```bash
 pip install -r requirements.txt
 python3 render.py
 ```
 
-O `render.py` roda os dois geradores e grava em `png/`:
+`render.py` runs both generators and writes to `png/`:
 
-| Arquivo | O que é |
-| --- | --- |
-| `<mascote>.png` | Cada mascote em 512 px, fundo transparente |
-| `urso-pardo-cor.png` | Urso pardo em cor |
-| `perfil-1024.png` | Avatar para perfil, transparente |
-| `perfil-1024-fundo-branco.png` | Avatar com fundo branco, para tema escuro |
-| `familia-claro.png` / `familia-escuro.png` | Todos os mascotes lado a lado em 300, 64, 32 e 20 px |
+| File | What it is |
+|---|---|
+| `<mascot>.png` | Each mascot at 512 px, transparent background |
+| `urso-pardo-cor.png` | The brown bear in colour |
+| `perfil-1024.png` | The avatar for profiles, transparent |
+| `perfil-1024-fundo-branco.png` | The avatar on white, for dark themes |
+| `avatar-antes-depois.png` | Original and redraw side by side |
+| `familia-claro.png` / `familia-escuro.png` | Every mascot at 300, 64, 32 and 20 px |
 
-## Estrutura
+`png/` is committed, so this README always shows the current drawings. Run `render.py` before every commit that changes a drawing.
 
-```
-mascotes/gen.py   gerador dos mascotes (as regras compartilhadas ficam aqui)
-mascotes/*.svg    mascotes gerados
-avatar/gen.py     gerador do avatar, redesenhado a partir de avatar/original.png
-avatar/avatar.svg avatar gerado
-render.py         SVG -> PNG e folhas da família
-png/              arquivos exportados
-```
+## Rights
 
-## Regras de estilo dos mascotes
-
-A família nasceu de uma referência: um gatinho em adesivo, só a cabeça. Estas regras fazem um bicho novo pertencer a ela.
-
-1. **Só a cabeça, como adesivo.** Preenchimento branco, contorno preto grosso (`W = 16`). Sem corpo, sem sombra.
-2. **Inclinada -18°, em 3/4 olhando para a esquerda.** O rosto fica à esquerda do centro.
-3. **Rosto mínimo.** Olho fechado em traço curto (`eye()`), nariz em oval preto, boca em "Y" de gato.
-4. **Só dois pesos de linha.** Contorno `W`, traços do rosto `F = 11`. Nunca um terceiro.
-5. **Um traço marcante por bicho**, legível em 32 px. Esse traço é a identidade inteira:
-   - panda: orelhas e manchas pretas nos olhos
-   - urso pardo: focinho oval e orelha interna (mais o marrom na versão em cor)
-   - axolote: guelras em leque dos dois lados
-   - esquilo: rabo em espiral atrás da cabeça e dentinhos
-   - tamanduá-bandeira: focinho em tubo, língua pra fora e faixa preta
-6. **O que sai da cabeça é tubo branco com contorno** (`thick_line()`): rabo, guelra, língua.
-   Linha preta fora da cabeça some em fundo escuro.
-7. **Nada de fresta fina.** Branco espremido entre duas linhas pretas fecha em tamanho pequeno e parece duas peças.
-
-### Como o contorno funciona
-
-O `sticker()` desenha cada forma duas vezes: primeiro com traço preto grosso, depois preenchida de branco por cima.
-Formas sobrepostas (cabeça + orelhas) viram uma silhueta só, sem operação booleana.
-Desenhe algo *antes* do sticker para ficar atrás da cabeça (rabo, língua).
-Desenhe *depois* para ficar no rosto.
-
-## Criando um mascote novo
-
-1. Abra `mascotes/gen.py` e copie um bloco existente (o urso é o mais simples).
-2. Monte no quadro de 256×256, sem inclinar. O `svg()` aplica a inclinação e a escala.
-3. Escolha o traço que identifica o bicho e faça ele grande.
-4. Rode `python3 render.py` e olhe `png/familia-escuro.png` em 32 px. Se o traço sumiu, aumente ou corte detalhe.
-5. Para cor, siga o urso: passe `fill=` para o `sticker()` e mantenha contorno e rosto pretos.
-
-Prompt que funciona bem no Claude Code (`/logo-design`):
-
-```text
-/logo-design mascote novo: <bicho>, mesma família de ~/dev/identidade-visual (regras no README).
-Traço marcante: <traço>. Precisa ler em 32 px em fundo escuro.
-```
-
-## Avatar
-
-`avatar/original.png` é o desenho original à mão. O `avatar/gen.py` redesenha ele com estas correções:
-
-- um peso de contorno (14) em vez de 12 a 18 px
-- dois pesos de detalhe: 9 para sobrancelha e boca, 7 para os cílios
-- fone em um círculo só, sem lascas onde encosta no rosto
-- pálpebra lisa em vez de sobrancelha com calombos
-- pontas do cabelo como mechas arredondadas, todas com a mesma terminação
-- margem, para o recorte redondo não cortar o cabelo
-
-Os pontos de `HAIR` e `FACE` foram medidos no original. Pontos marcados com `C` são cantos.
-Nos outros, a curva passa suave (`smooth()` é Catmull-Rom).
-
-## Decisões e aprendizados
-
-- Testei e descartei uma borda branca em volta do avatar para fundo escuro.
-  Em tema escuro, use o `perfil-1024-fundo-branco.png`.
-- O laço do coque original virou "canudo" depois de limpo, então agora é uma mecha como as outras.
-- Cabelo pontudo ficou agressivo, então as pontas são arredondadas.
-- O tamanduá é o único mascote que não é cabeça redonda. Em 16 px a silhueta pode ser confundida com outra coisa.
+There is no license file: the avatar and the mascots are a personal identity, and all rights are reserved.

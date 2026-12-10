@@ -53,6 +53,13 @@ def main():
     # o contorno preto some em fundo escuro; esta versao serve para tema escuro
     raster(avatar, 1024, "#ffffff").save(OUT / "perfil-1024-fundo-branco.png")
 
+    # antes e depois para o README: original desenhado a mao ao lado do redesenho
+    pair = Image.new("RGBA", (1040, 520), "#ffffff")
+    orig = Image.open(ROOT / "avatar" / "original.png").convert("RGBA").resize((480, 480), Image.LANCZOS)
+    pair.alpha_composite(orig, (20, 20))
+    pair.alpha_composite(raster(avatar, 480), (540, 20))
+    pair.save(OUT / "avatar-antes-depois.png")
+
     mono = [s for s in mascotes if not s.stem.endswith("-cor")]
     mono.sort(key=lambda s: s.stem != "urso-pardo")  # mascote principal abre a folha
     family_sheet(mono, "#1e1e1e").save(OUT / "familia-escuro.png")
