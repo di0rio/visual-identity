@@ -88,7 +88,7 @@ A família nasceu de uma referência, um gatinho em adesivo, só a cabeça. Esta
 Prompt que funciona no Claude Code:
 
 ```text
-/logo-design mascote novo: <bicho>, mesma família de ~/dev/identidade-visual (regras no README).
+/logo-design mascote novo: <bicho>, mesma família de ~/dev/visual-identity (regras no README).
 Traço marcante: <traço>. Precisa ler em 32 px em fundo escuro.
 ```
 

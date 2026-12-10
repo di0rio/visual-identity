@@ -88,7 +88,7 @@ The family started from one reference, a small cat-head sticker. These rules are
 A prompt that works in Claude Code:
 
 ```text
-/logo-design new mascot: <animal>, same family as ~/dev/identidade-visual (rules in the README).
+/logo-design new mascot: <animal>, same family as ~/dev/visual-identity (rules in the README).
 Signature trait: <trait>. It has to read at 32 px on a dark background.
 ```
 
